@@ -97,7 +97,22 @@ ol.rules li::marker{color:var(--butter);font-weight:900}
 .garlic{width:140px;height:140px}
 @keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:scale(1);opacity:1}}
 .pop{animation:pop .25s ease-out}
-@media (prefers-reduced-motion:reduce){.pop{animation:none}.btn{transition:none}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+#app.enter>*{animation:rise .35s ease-out both}
+#app.enter>*:nth-child(2){animation-delay:.06s}
+#app.enter>*:nth-child(3){animation-delay:.12s}
+#app.enter>*:nth-child(4){animation-delay:.18s}
+#app.enter>*:nth-child(n+5){animation-delay:.24s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.garlic{animation:bob 2.6s ease-in-out infinite}
+@keyframes reveal{0%{transform:scale(.2) rotate(-12deg);opacity:0}70%{transform:scale(1.15) rotate(3deg);opacity:1}100%{transform:none;opacity:1}}
+#app.enter .faker-name{animation:reveal .6s .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.burst i{position:absolute;top:-24px;width:11px;height:16px;border-radius:50%/60% 60% 40% 40%;animation:fall 2.4s linear forwards}
+@keyframes pulse{50%{transform:scale(1.08);color:var(--chili)}}
+.timer.hot{animation:pulse 1s infinite}
+@media (prefers-reduced-motion:reduce){.pop,.garlic,.timer.hot,#app.enter>*,#app.enter .faker-name{animation:none}.btn{transition:none}.burst{display:none}}
 </style>
 </head>
 <body>
@@ -131,25 +146,7 @@ const CATS = [
    task:p=>`倒數結束時，做出這個表情：${p}`,
    pub:p=>`表情：${p}`,
    fake:"大家會做出某種表情。先偷看一眼再跟上，表情盡量模糊。",
-   q:["發現珍奶沒附吸管","踩到一灘不明液體","主管說「有空嗎？聊一下」","帳單比想像中多一個零","咬到一大口芥末","聽到錄音裡自己的聲音","發現手機只剩 1% 電","收到不想要的禮物還要說謝謝","在安靜的圖書館肚子叫了","發現最後一塊雞排被吃掉","聞到你最愛的臭豆腐","發現今天其實放假","拍團體照被要求「再靠近一點」","電梯門關上前跟外面的人對到眼"]},
-  {id:"thumb", ch:"讚", name:"比讚題",
-   all:"倒數結束時，比讚或比倒讚。然後定格。",
-   task:p=>`你喜歡「${p}」嗎？喜歡比讚，不喜歡比倒讚。`,
-   pub:p=>`${p}：喜歡比讚，不喜歡倒讚`,
-   fake:"大家會比讚或倒讚。選一邊，準備好你的立場。",
-   q:["鳳梨放在披薩上","早上六點起床運動","一個人去看電影","冬天吃冰","用語音訊息聊天","旅行前排滿整張行程表","在群組發長輩圖","肉粽加花生粉","開會開鏡頭","全糖珍珠奶茶","假日跟同事出去玩","恐怖片","吃飯前先拍照","只帶現金出門"]},
-  {id:"pick", ch:"選", name:"二選一",
-   all:"倒數結束時，舉左手或右手。然後定格。",
-   task:p=>{const[a,b]=p.split("|");return `${a} 還是 ${b}？選「${a}」舉左手，選「${b}」舉右手。`},
-   pub:p=>{const[a,b]=p.split("|");return `${a}（左手）還是 ${b}（右手）`},
-   fake:"大家會舉左手或右手。選一隻手舉起來，準備好理由。",
-   q:["貓|狗","山|海","甜豆花|鹹豆花","早起|熬夜","打字|打電話","火鍋|燒烤","夏天|冬天","靠窗|靠走道","捷運|公車","紙本書|電子書","飯|麵","回到過去|前往未來","會飛|會隱形","先苦後甘|先甘後苦"]},
-  {id:"sound", ch:"聲", name:"聲音題",
-   all:"倒數結束時，所有人同時發出一個聲音。",
-   task:p=>`倒數結束時，發出這個聲音：${p}`,
-   pub:p=>`聲音：${p}`,
-   fake:"大家會同時發出某種聲音。慢半拍跟上，聲音小一點。",
-   q:["早上被鬧鐘吵醒","喝到第一口冰飲料","赤腳踩到積木","看到超可愛的小狗","泡進熱水澡","聽到「今天提早下班」","發現忘記帶鑰匙","吃到超酸的檸檬","被冷氣滴水滴到","看到蟑螂飛起來","伸一個大懶腰","機車發不動"]}
+   q:["發現珍奶沒附吸管","踩到一灘不明液體","主管說「有空嗎？聊一下」","帳單比想像中多一個零","咬到一大口芥末","聽到錄音裡自己的聲音","發現手機只剩 1% 電","收到不想要的禮物還要說謝謝","在安靜的圖書館肚子叫了","發現最後一塊雞排被吃掉","聞到你最愛的臭豆腐","發現今天其實放假","拍團體照被要求「再靠近一點」","電梯門關上前跟外面的人對到眼"]}
 ];
 const CAT = Object.fromEntries(CATS.map(c=>[c.id,c]));
 /* 決勝局：[大家看到的題目, 裝蒜的人只看到的提示] */
@@ -173,7 +170,7 @@ let me = SS.get("zs-me") || {pid:rid(), name:"", code:"", host:false, view:false
 let G = null;                 /* 整場遊戲狀態：房主的手機說了算，其他人收廣播 */
 let net = null, conn = "off", lastHeard = 0;
 let L = {seq:-1};             /* 只存在自己手機上的暫時狀態，換階段就重設 */
-let joinCode = "", note = "", quitArmed = false, lastHtml = null;
+let joinCode = "", note = "", quitArmed = false, lastHtml = null, shownSeq = -2;
 let localT = [], tickT = null, hostT = null;
 const saveMe = () => SS.set("zs-me", me);
 const isHost = () => me.host;
@@ -188,6 +185,66 @@ function unlockAudio(){ try{ ac=ac||new (window.AudioContext||window.webkitAudio
 function beep(f,d){ try{ if(!ac) return; const o=ac.createOscillator(),g=ac.createGain();
   o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.18,ac.currentTime);
   g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d);}catch(e){} }
+
+/* ---------- 旁白與配樂（只在大螢幕播；沒有大螢幕時由房主手機播） ---------- */
+let muted = !!SS.get("zs-mute"), lastPeek = 0;
+const isSpeaker = () => me.view || (me.host && !(G && G.scr));
+const pickOne = a => a[rnd(a.length)];
+const MOODS = {
+  sneak:{bpm:92,root:45,wave:"triangle",bass:[0,null,7,null,3,null,7,null],mel:[12,null,15,12,null,10,12,null,7,null,10,12,null,15,null,null]},
+  bounce:{bpm:112,root:48,wave:"square",bass:[0,null,4,null,7,null,4,null],mel:[12,16,19,null,16,null,12,null,14,17,21,null,17,null,14,null]}
+};
+const mus = {mood:null,step:0,next:0,timer:null,gain:null};
+function tone(semi,root,type,len,vol){
+  if(semi==null) return;
+  const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.value=440*Math.pow(2,(root+semi-69)/12);
+  o.connect(g); g.connect(mus.gain); g.gain.setValueAtTime(vol,mus.next); g.gain.exponentialRampToValueAtTime(.001,mus.next+len);
+  o.start(mus.next); o.stop(mus.next+len+.02);
+}
+function tickMusic(){ try{
+  const m=MOODS[mus.mood]; if(!m||!ac) return; const d=60/m.bpm/2;
+  if(mus.next<ac.currentTime) mus.next=ac.currentTime+.05;
+  while(mus.next<ac.currentTime+.25){ const s=mus.step++;
+    tone(m.bass[s%8],m.root-12,"sine",d*1.6,.25); tone(m.mel[s%16],m.root,m.wave,d*.8,.06); if(s%2===0) tone(0,96,"square",.02,.02);
+    mus.next+=d; } }catch(e){} }
+function music(mood){ try{
+  if(!ac||muted||!isSpeaker()) mood=null;
+  if(mus.mood===mood) return; mus.mood=mood; mus.step=0;
+  if(!mood) return;
+  if(!mus.gain){ mus.gain=ac.createGain(); mus.gain.gain.value=.5; mus.gain.connect(ac.destination); }
+  mus.next=ac.currentTime+.05; if(!mus.timer) mus.timer=setInterval(tickMusic,60); }catch(e){} }
+function duck(x){ try{ if(mus.gain) mus.gain.gain.setTargetAtTime(.5*x,ac.currentTime,.1); }catch(e){} }
+function moodOf(){ if(!G||!me.code) return null; return {lobby:"bounce",res:"bounce",over:"bounce",fintro:"bounce",count:null}[G.phase]===undefined ? "sneak" : {lobby:"bounce",res:"bounce",over:"bounce",fintro:"bounce",count:null}[G.phase]; }
+function say(t){ try{
+  const s=window.speechSynthesis; if(!s||!t||muted||!isSpeaker()) return;
+  s.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="zh-TW"; u.rate=1.05; u.pitch=1.1;
+  const v=s.getVoices().find(v=>/zh[-_]TW/i.test(v.lang)); if(v) u.voice=v;
+  u.onstart=()=>duck(.25); u.onend=u.onerror=()=>duck(1); s.speak(u); }catch(e){} }
+function narration(){
+  const f=G.faker&&P(G.faker)?P(G.faker).name:"";
+  switch(G.phase){
+    case "lobby": return "歡迎來到誰在裝蒜。人到齊了就開始。";
+    case "task": return G.try>1 ? pickOne(["沒抓到。同一顆蒜，再來一題。","他還在。換一題，繼續裝。"])
+      : `第 ${G.hand} 局，${CAT[G.cat].name}。看自己的手機，有一顆蒜混在你們中間。`;
+    case "count": return "準備。";
+    case "show": return "題目是：" + pubPrompt() + "。" + pickOne(["看看四周，誰怪怪的？","有人的動作慢了半拍喔。","誰的眼神在飄？"]);
+    case "talk": return pickOne(["開始審問。","有話快說，時間有限。"]);
+    case "vote": return pickOne(["投票時間。相信你的直覺。","拿起手機，指認那顆蒜。"]);
+    case "res": return G.res.caught ? `抓到了！裝蒜的就是${f}。` : G.res.over ? `沒人抓得到。${f}，你裝得太好了。`
+      : pickOne(["沒抓到。這顆蒜還很新鮮。","票太散了，他逃過一劫。"]);
+    case "fintro": return "決勝局。這次用打字的，分數加倍。";
+    case "ftask": return "寫下你的答案。裝蒜的人，祝你好運。";
+    case "fshow": return "答案出爐。哪一個看起來在亂寫？";
+    case "over": return `遊戲結束。冠軍是${G.players.slice().sort((a,b)=>b.score-a.score)[0].name}。`;
+  }
+}
+function sting(up){ (up?[523,659,784,1047]:[392,330,262]).forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110)); }
+function burst(){ try{
+  if(!document.createElement||!document.body) return;
+  const box=document.createElement("div"); box.className="burst"; const cols=["#f7f1fb","#ffd23f","#ff5a3c","#86dc6c"];
+  for(let i=0;i<28;i++){ const c=document.createElement("i"); c.style.left=rnd(100)+"%"; c.style.background=cols[i%4];
+    c.style.animationDelay=(rnd(90)/100)+"s"; c.style.animationDuration=(1.8+rnd(12)/10)+"s"; box.appendChild(c); }
+  document.body.appendChild(box); setTimeout(()=>box.remove(),4200); }catch(e){} }
 
 /* ---------- 連線 ---------- */
 function connect(){
@@ -204,7 +261,7 @@ function connect(){
 }
 function pub(sub,m){ try{ net && net.publish(TOPIC+me.code+sub,JSON.stringify(m),{qos:1}); }catch(e){} }
 function sendUp(m){ m.pid=me.pid; if(me.host) hostHandle(m); else pub("/up",m); }
-function publish(){ if(!me.host||!G) return; SS.set("zs-G",G); pub("/st",{t:"state",G}); }
+function publish(){ if(!me.host||!G) return; G.scr=Date.now()-lastPeek<13000; SS.set("zs-G",G); pub("/st",{t:"state",G}); }
 function hello(){ if(me.view) pub("/up",{t:"peek",pid:me.pid}); else sendUp({t:"join",name:me.name}); }
 function push(){ sync(); publish(); render(); }
 
@@ -225,6 +282,8 @@ function sync(){
     localT.push(setInterval(()=>{ n--; if(n>0){ L.cstage=n; beep(660,.15); } else { L.cstage="go"; beep(990,.6); localT.forEach(clearInterval); } render(); },1000));
   }
   if(G.phase==="talk") L.talkEnd = Date.now()+G.cfg.talk*1000;
+  if(G.phase==="res") sting(G.res.caught);
+  music(moodOf()); say(narration());
 }
 
 /* ---------- 規則（只在房主手機上執行） ---------- */
@@ -236,7 +295,7 @@ function uniq(name){ let n=name,i=2; while(G.players.some(p=>p.name===n)) n=name
 
 function hostHandle(m){
   if(!G || !m || typeof m.pid!=="string") return;
-  if(m.t==="peek"){ publish(); return; }
+  if(m.t==="peek"){ lastPeek=Date.now(); publish(); return; }
   const p = P(m.pid);
   if(m.t==="join"){
     if(G.gone[m.pid]){ publish(); return; }
@@ -328,7 +387,7 @@ function bar(){
   const where = G.phase==="lobby" ? `房號 <b>${esc(G.code)}</b>` : G.phase==="over" ? "遊戲結束"
     : G.final ? `決勝局${G.try?`・第 <b>${G.try}</b> / 2 題`:""}` : `第 <b>${G.hand}</b> / ${G.cfg.hands} 局・第 <b>${G.try}</b> 題`;
   const my = P(me.pid);
-  return `${statusBar()}<div class="top"><span>${where}${my&&G.phase!=="lobby"?`　${esc(my.name)} <b>${my.score}</b> 分`:""}</span>${leaveBtn()}</div>`;
+  return `${statusBar()}<div class="top"><span>${where}${my&&G.phase!=="lobby"?`　${esc(my.name)} <b>${my.score}</b> 分`:""}</span><span>${isSpeaker()?`<button class="link" data-act="mute">${muted?"聲音：關":"聲音：開"}</button>`:""}${leaveBtn()}</span></div>`;
 }
 function catHead(){ if(G.final) return `<div class="row"><span class="badge sm">字</span><span class="label">決勝局・打字題</span></div>`;
   const c=CAT[G.cat]; return `<div class="row"><span class="badge sm">${c.ch}</span><span class="label">${c.name}</span></div>`; }
@@ -420,8 +479,8 @@ const V = {
     <button class="btn" data-act="cast" ${L.pick?"":"disabled"}>投下去</button>`; },
 
   res(){ const r=G.res, last=G.final&&r.over;
-    const head = r.caught ? `<p>抓到了！裝蒜的是</p><h1 class="faker">${pn(G.faker)}</h1>`
-      : r.over ? `<p>沒人抓得到。一路裝到底的是</p><h1 class="faker">${pn(G.faker)}</h1>`
+    const head = r.caught ? `<p>抓到了！裝蒜的是</p><h1 class="faker faker-name">${pn(G.faker)}</h1>`
+      : r.over ? `<p>沒人抓得到。一路裝到底的是</p><h1 class="faker faker-name">${pn(G.faker)}</h1>`
       : `<h1>沒抓到</h1><p class="big" style="color:var(--butter)">他還在裝。換一題，同一個人。</p>`;
     const nextLabel = !r.over ? `第 ${G.try+1} 題` : last ? "看最後排名" : G.hand>=G.cfg.hands ? "進入決勝局" : "下一局";
     return `<div class="stack center pop">${head}</div>
@@ -467,8 +526,10 @@ function view(){
 function render(){
   const app=document.getElementById("app");
   const html=view(); if(html===lastHtml) return; lastHtml=html;
-  app.className = me.view&&me.code ? "screen" : "";
+  const fresh = (G?G.seq:-1)!==shownSeq; shownSeq = G?G.seq:-1;
+  app.className = (me.view&&me.code ? "screen " : "") + (fresh ? "enter" : "");
   app.innerHTML=html;
+  if(fresh && G && me.code && (G.phase==="over" || (G.phase==="res" && G.res.over))) burst();
   clearInterval(tickT); tickT=null;
   const h=document.getElementById("hold");
   if(h){ const on=e=>{e.preventDefault();h.classList.add("show");}, off=()=>h.classList.remove("show");
@@ -479,6 +540,7 @@ function render(){
   const tm=document.getElementById("tm");
   if(tm){ let done=false; const tick=()=>{ const left=Math.max(0,Math.ceil((L.talkEnd-Date.now())/1000));
       tm.textContent = left>0 ? Math.floor(left/60)+":"+String(left%60).padStart(2,"0") : "時間到";
+      tm.classList.toggle("hot",left>0&&left<=10);
       if(left<=0 && !done){ done=true; beep(440,.5); clearInterval(tickT); } };
     tick(); tickT=setInterval(tick,250); }
 }
@@ -488,7 +550,7 @@ function needName(){ me.name=me.name.trim().slice(0,8); if(!me.name){ note="先�
 function leave(){
   if(me.host && G) pub("/st",{t:"bye"});
   const c=net; net=null; if(c) setTimeout(()=>{ try{c.end(true)}catch(e){} },300);
-  clearTimeout(hostT); G=null; conn="off"; L={seq:-1};
+  clearTimeout(hostT); G=null; conn="off"; L={seq:-1}; music(null);
   me.code=""; me.host=false; me.view=false; saveMe(); SS.del("zs-G");
 }
 const ACT = {
@@ -498,6 +560,7 @@ const ACT = {
   watch(){ if(!/^\d{4}$/.test(joinCode)){ note="先在上面輸入 4 位數房號，再按這裡。"; return; }
     note=""; me.code=joinCode; me.host=false; me.view=true; G=null; lastHeard=Date.now(); saveMe(); connect(); },
   leave(){ if(quitArmed){ quitArmed=false; leave(); } else { quitArmed=true; setTimeout(()=>{quitArmed=false;render();},3000); } },
+  mute(){ muted=!muted; SS.set("zs-mute",muted); if(muted){ try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){} } },
   kick(d){ if(!isHost()||G.phase!=="lobby") return; G.players=G.players.filter(p=>p.id!==d.i); G.gone[d.i]=1; push(); },
   hands(d){ if(isHost()){ G.cfg.hands=+d.v; push(); } },
   talk(d){ if(isHost()){ G.cfg.talk=+d.v; push(); } },
@@ -518,7 +581,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]"); if(!b||b.disabled) return;
   unlockAudio();
   if(b.dataset.act!=="leave") quitArmed=false;
-  ACT[b.dataset.act](b.dataset); render();
+  ACT[b.dataset.act](b.dataset); render(); music(moodOf());
 });
 document.addEventListener("input",e=>{
   const t=e.target;
@@ -530,7 +593,8 @@ document.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.id==="an
 /* 定時：房主重播狀態；其他人沒收到就重新打招呼 */
 setInterval(()=>{
   if(!me.code) return;
-  if(me.host) publish(); else if(conn==="on" && (!G || (!me.view && !mine()))) hello();
+  if(me.host) publish(); else if(conn==="on" && (me.view || !G || !mine())) hello();
+  music(moodOf());
   render();
 },4000);
 
