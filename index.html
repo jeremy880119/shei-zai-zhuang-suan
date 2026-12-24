@@ -288,7 +288,7 @@ function sync(){
 
 /* ---------- 規則（只在房主手機上執行） ---------- */
 function newG(){ return {code:me.code, seq:0, phase:"lobby", host:me.pid, players:[{id:me.pid,name:me.name,score:0}],
-  cfg:{hands:3,talk:60}, hand:0, try:0, maxTries:3, final:false, cat:null, lastCat:null, qi:0, faker:null, lastFaker:null,
+  cfg:{hands:3,talk:60,strict:false}, hand:0, try:0, maxTries:3, final:false, cat:null, lastCat:null, qi:0, faker:null, lastFaker:null,
   used:[], ready:{}, votes:{}, answers:{}, res:null, gone:{}}; }
 function setPhase(p){ G.phase=p; G.seq++; }
 function uniq(name){ let n=name,i=2; while(G.players.some(p=>p.name===n)) n=name.slice(0,6)+i++; return n; }
@@ -348,9 +348,9 @@ function toTalk(){ if(G.cfg.talk){ setPhase("talk"); push(); } else toVote(); }
 function toVote(){ G.votes={}; setPhase("vote"); push(); }
 
 /* 計分：過半的其他玩家投中才算抓到。越早抓到獎金越高；裝的人每撐過一題都拿分。 */
-function scoreTry(votes,faker,ids,tryNo,maxTries,mult){
+function scoreTry(votes,faker,ids,tryNo,maxTries,mult,strict){
   const others=ids.filter(i=>i!==faker), hits=others.filter(i=>votes[i]===faker);
-  const caught=hits.length>others.length/2, over=caught||tryNo>=maxTries;
+  const caught=strict ? hits.length===others.length : hits.length>others.length/2, over=caught||tryNo>=maxTries;
   const counts={}, delta={}; ids.forEach(i=>{counts[i]=0;delta[i]=0});
   ids.forEach(i=>{ if(votes[i]!==undefined && counts[votes[i]]!==undefined) counts[votes[i]]++; });
   hits.forEach(i=>delta[i]+=100);
@@ -360,7 +360,7 @@ function scoreTry(votes,faker,ids,tryNo,maxTries,mult){
   return {caught,over,counts,delta};
 }
 function resolve(){
-  const r = scoreTry(G.votes,G.faker,G.players.map(p=>p.id),G.try,G.maxTries,G.final?2:1);
+  const r = scoreTry(G.votes,G.faker,G.players.map(p=>p.id),G.try,G.maxTries,G.final?2:1,!!G.cfg.strict);
   G.players.forEach(p=>p.score+=r.delta[p.id]||0);
   G.res=r; setPhase("res"); push();
 }
@@ -417,7 +417,7 @@ const V = {
       <ol class="rules">
         <li>每個人在自己手機上看題目。有一個人看不到，他是裝蒜的人。</li>
         <li>倒數結束，所有人同時做動作，然後公布題目、互相質問。</li>
-        <li>各自投票。過半的人投中才算抓到。</li>
+        <li>各自投票。過半的人投中才算抓到（房主可以改成全員一致）。</li>
         <li>沒抓到就同一個人再裝一題，最多三題。越早抓到分數越高，他撐越久分數越高。</li>
         <li>最後是決勝局：打字作答，分數加倍。</li>
       </ol></div>
@@ -437,6 +437,8 @@ const V = {
       ${[2,3,4,5].map(r=>`<button class="chip ${G.cfg.hands===r?"on":""}" data-act="hands" data-v="${r}">${r} 局</button>`).join("")}</div></div>
     <div class="stack"><div class="label">討論時間</div><div class="row">
       ${[[30,"30 秒"],[60,"1 分鐘"],[90,"1 分半"],[0,"不計時"]].map(([v,t])=>`<button class="chip ${G.cfg.talk===v?"on":""}" data-act="talk" data-v="${v}">${t}</button>`).join("")}</div></div>
+    <div class="stack"><div class="label">怎樣算抓到</div><div class="row">
+      ${[[0,"過半的人投中"],[1,"全員一致投中"]].map(([v,t])=>`<button class="chip ${!!G.cfg.strict===!!v?"on":""}" data-act="strict" data-v="${v}">${t}</button>`).join("")}</div></div>
     <div class="grow"></div>
     <button class="btn" data-act="start" ${n<3?"disabled":""}>${n<3?"至少要 3 個人":"開始遊戲"}</button>`
     :`<div class="grow"></div><p style="text-align:center">等房主開始遊戲</p>`}`; },
@@ -564,6 +566,7 @@ const ACT = {
   kick(d){ if(!isHost()||G.phase!=="lobby") return; G.players=G.players.filter(p=>p.id!==d.i); G.gone[d.i]=1; push(); },
   hands(d){ if(isHost()){ G.cfg.hands=+d.v; push(); } },
   talk(d){ if(isHost()){ G.cfg.talk=+d.v; push(); } },
+  strict(d){ if(isHost()){ G.cfg.strict=!!+d.v; push(); } },
   start(){ if(isHost() && G.players.length>=3) startGame(); },
   ready(){ L.sent=true; sendUp({t:"ready"}); },
   pick(d){ L.pick=d.i; },
