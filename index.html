@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>誰在裝蒜</title>
+<meta name="description" content="原創的繁體中文派對遊戲：每人用自己的手機加入房間，有一個人不知道題目，把他抓出來。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 版面：單欄、手機直向、一個畫面一件事，主要按鈕固定在下方 */
+  color-scheme:dark;
+  --plum:#22122e;      /* 背景：深茄紫 */
+  --plum-2:#34204a;    /* 卡片 */
+  --plum-3:#4a3166;    /* 邊框、次要按鈕 */
+  --skin:#f7f1fb;      /* 蒜皮白：主要文字 */
+  --mute:#b9a6cc;      /* 次要文字 */
+  --chili:#ff5a3c;     /* 主色：辣椒紅 */
+  --sprout:#86dc6c;    /* 蒜苗綠：正確、安全 */
+  --butter:#ffd23f;    /* 奶油黃：強調、分數 */
+  --display:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--plum);color:var(--skin);font-family:var(--body);font-size:17px;line-height:1.6;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{max-width:480px;min-height:100%;margin:0 auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:18px}
+#app.screen{max-width:640px;zoom:1.35}
+h1,h2{font-family:var(--display);font-weight:900;line-height:1.2;text-wrap:balance}
+h1{font-size:44px;letter-spacing:.04em}
+h2{font-size:28px}
+p{color:var(--mute)}
+.grow{flex:1}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.top b{color:var(--butter);font-variant-numeric:tabular-nums}
+.st{background:#4a1f22;color:var(--skin);border-radius:12px;padding:8px 14px;font-size:14px;font-weight:700}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.btn{min-height:58px;padding:12px 20px;font-weight:900;font-size:19px;background:var(--chili);color:#fff;width:100%;
+  box-shadow:0 5px 0 #b6331c;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b6331c}
+.btn[disabled]{background:var(--plum-3);color:var(--mute);box-shadow:none;cursor:not-allowed}
+.btn.alt{background:var(--plum-3);box-shadow:0 5px 0 #2c1a40}
+.link{background:none;color:var(--mute);font-size:14px;padding:8px 4px;text-decoration:underline}
+a.link{display:inline-block;text-align:center}
+.card{background:var(--plum-2);border-radius:20px;padding:18px}
+.chip{min-height:44px;padding:8px 16px;background:var(--plum-2);border:2px solid var(--plum-3);font-weight:700;color:var(--mute)}
+.chip.on{border-color:var(--butter);color:var(--butter);background:#3d2a1e}
+.badge{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--butter);color:var(--plum);
+  font-family:var(--display);font-weight:900;font-size:34px;transform:rotate(-5deg)}
+.badge.sm{width:34px;height:34px;font-size:18px;border-radius:10px;transform:none}
+.big{font-family:var(--display);font-weight:900;font-size:26px;line-height:1.35;color:var(--skin);text-wrap:balance}
+.name{color:var(--butter)}
+ol.rules{padding-left:1.4em;color:var(--skin);display:flex;flex-direction:column;gap:6px}
+ol.rules li::marker{color:var(--butter);font-weight:900}
+.field{width:100%;height:56px;border-radius:14px;border:2px solid var(--plum-3);background:var(--plum-2);
+  color:var(--skin);font:inherit;font-weight:700;font-size:19px;padding:0 16px}
+.label{font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.08em}
+.code{font-family:var(--display);font-weight:900;font-size:72px;line-height:1;color:var(--butter);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.qr{background:#fff;border-radius:14px;padding:6px;line-height:0}
+.qr svg{width:150px;height:150px}
+.plist{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}
+.plist .who{font-weight:700;overflow-wrap:anywhere}
+.plist button{width:40px;height:40px;background:var(--plum-3);color:var(--mute);font-size:20px}
+.tag{font-size:12px;font-weight:700;color:var(--plum);background:var(--mute);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.tag.y{background:var(--butter)}
+#hold{min-height:220px;width:100%;background:var(--plum-2);border:3px dashed var(--plum-3);border-radius:24px;padding:22px;
+  user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;display:grid;place-items:center}
+#hold .cover{font-weight:900;font-size:22px;color:var(--mute)}
+#hold .secret{display:none}
+#hold.show{border-style:solid;border-color:var(--butter)}
+#hold.show .cover{display:none}
+#hold.show .secret{display:flex}
+.faker{color:var(--chili)}
+.count{font-family:var(--display);font-weight:900;font-size:160px;line-height:1;color:var(--butter);font-variant-numeric:tabular-nums}
+.timer{font-family:var(--display);font-weight:900;font-size:72px;line-height:1;color:var(--butter);font-variant-numeric:tabular-nums}
+.pick{min-height:56px;width:100%;text-align:left;padding:10px 18px;background:var(--plum-2);border:2px solid var(--plum-3);font-weight:700;font-size:19px}
+.pick.on{border-color:var(--chili);background:#4a1f22}
+.tally{display:grid;grid-template-columns:1fr auto auto;gap:10px 14px;align-items:center;font-variant-numeric:tabular-nums}
+.tally .who{font-weight:700;overflow-wrap:anywhere;line-height:1.3}
+.tally .who small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tally .is{color:var(--chili)}
+.tally .d{color:var(--sprout);font-weight:900;min-width:3em;text-align:right}
+.tally .v{color:var(--mute);font-size:15px}
+.answers{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.answers .a{font-weight:900;font-size:20px;overflow-wrap:anywhere}
+.rank{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center;font-variant-numeric:tabular-nums}
+.rank .n{font-weight:900;color:var(--mute)}
+.rank .s{font-weight:900;color:var(--butter);font-size:22px}
+.rank .first{color:var(--butter);font-size:22px;font-weight:900}
+.garlic{width:140px;height:140px}
+@keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .25s ease-out}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+/* ---------- 題庫（全部原創） ---------- */
+const CATS = [
+  {id:"hand", ch:"舉", name:"舉手題",
+   all:"倒數結束時，符合的人舉手，不符合的人不動。然後定格。",
+   task:p=>`如果你「${p}」，倒數結束時舉手。沒有就別動。`,
+   pub:p=>`${p}的人舉手`,
+   fake:"大家會舉手或不舉手。自己決定舉不舉，被問到就掰一個理由。",
+   q:["今天出門前照鏡子超過一分鐘","曾經假裝沒看到訊息","手機裡有超過一萬張照片","曾經在開會或上課時睡著","這個月吃過三次以上的鹹酥雞","曾經對著寵物講心事","會把最喜歡的菜留到最後吃","曾經走錯廁所","鬧鐘要設三個以上才起得來","曾經在 KTV 搶過麥克風","買過只用一次的運動器材","曾經叫錯老師或主管的名字","吃火鍋一定要加芋頭","曾經追劇追到天亮","曾經跟語音助理吵架","覺得香菜很好吃"]},
+  {id:"num", ch:"數", name:"數字題",
+   all:"倒數結束時，用一隻手比出 0 到 5 的數字。然後定格。",
+   task:p=>`用手指比出數字（0 到 5，超過就比 5）：${p}`,
+   pub:p=>p,
+   fake:"大家會用手指比 0 到 5。挑一個數字比出來，準備好解釋。",
+   q:["你一天喝幾杯手搖飲或咖啡","你有幾個兄弟姊妹","你今天按了幾次貪睡","你手機桌面有幾頁","你會煮幾道不會失敗的菜","你一週外食幾天","你現在身上有幾個口袋","你去過幾個國家","你給今天的心情打幾分","你能吃多辣","你家有幾把便利商店買的雨傘","你這週運動了幾天","你有幾個串流平台的帳號","你搬過幾次家"]},
+  {id:"point", ch:"指", name:"指人題",
+   all:"倒數結束時，用手指向一個人。然後定格。",
+   task:p=>`倒數結束時，指向你覺得「${p}」的人。`,
+   pub:p=>`指向${p}的人`,
+   fake:"大家會指向某個人。隨便指一個，準備好說為什麼。",
+   q:["最可能在末日活到最後","最會迷路","最可能中了樂透卻不講","最適合當吃到飽的隊長","回訊息最慢","最可能偷偷經營粉絲專頁","最可能跟路邊的貓聊起來","最會殺價","最可能在鬼屋把朋友推出去","最可能睡過頭錯過班機","冰箱裡過期食物最多","最可能變成網紅","你最想交換一天人生","最會講冷笑話","最可能記得所有人的生日"]},
+  {id:"face", ch:"臉", name:"表情題",
+   all:"倒數結束時，做出一個表情。然後定格。",
+   task:p=>`倒數結束時，做出這個表情：${p}`,
+   pub:p=>`表情：${p}`,
+   fake:"大家會做出某種表情。先偷看一眼再跟上，表情盡量模糊。",
+   q:["發現珍奶沒附吸管","踩到一灘不明液體","主管說「有空嗎？聊一下」","帳單比想像中多一個零","咬到一大口芥末","聽到錄音裡自己的聲音","發現手機只剩 1% 電","收到不想要的禮物還要說謝謝","在安靜的圖書館肚子叫了","發現最後一塊雞排被吃掉","聞到你最愛的臭豆腐","發現今天其實放假","拍團體照被要求「再靠近一點」","電梯門關上前跟外面的人對到眼"]},
+  {id:"thumb", ch:"讚", name:"比讚題",
+   all:"倒數結束時，比讚或比倒讚。然後定格。",
+   task:p=>`你喜歡「${p}」嗎？喜歡比讚，不喜歡比倒讚。`,
+   pub:p=>`${p}：喜歡比讚，不喜歡倒讚`,
+   fake:"大家會比讚或倒讚。選一邊，準備好你的立場。",
+   q:["鳳梨放在披薩上","早上六點起床運動","一個人去看電影","冬天吃冰","用語音訊息聊天","旅行前排滿整張行程表","在群組發長輩圖","肉粽加花生粉","開會開鏡頭","全糖珍珠奶茶","假日跟同事出去玩","恐怖片","吃飯前先拍照","只帶現金出門"]},
+  {id:"pick", ch:"選", name:"二選一",
+   all:"倒數結束時，舉左手或右手。然後定格。",
+   task:p=>{const[a,b]=p.split("|");return `${a} 還是 ${b}？選「${a}」舉左手，選「${b}」舉右手。`},
+   pub:p=>{const[a,b]=p.split("|");return `${a}（左手）還是 ${b}（右手）`},
+   fake:"大家會舉左手或右手。選一隻手舉起來，準備好理由。",
+   q:["貓|狗","山|海","甜豆花|鹹豆花","早起|熬夜","打字|打電話","火鍋|燒烤","夏天|冬天","靠窗|靠走道","捷運|公車","紙本書|電子書","飯|麵","回到過去|前往未來","會飛|會隱形","先苦後甘|先甘後苦"]},
+  {id:"sound", ch:"聲", name:"聲音題",
+   all:"倒數結束時，所有人同時發出一個聲音。",
+   task:p=>`倒數結束時，發出這個聲音：${p}`,
+   pub:p=>`聲音：${p}`,
+   fake:"大家會同時發出某種聲音。慢半拍跟上，聲音小一點。",
+   q:["早上被鬧鐘吵醒","喝到第一口冰飲料","赤腳踩到積木","看到超可愛的小狗","泡進熱水澡","聽到「今天提早下班」","發現忘記帶鑰匙","吃到超酸的檸檬","被冷氣滴水滴到","看到蟑螂飛起來","伸一個大懶腰","機車發不動"]}
+];
+const CAT = Object.fromEntries(CATS.map(c=>[c.id,c]));
+/* 決勝局：[大家看到的題目, 裝蒜的人只看到的提示] */
+const FINAL = [["半夜最想吃的東西","一種食物"],["最不想在電梯裡遇到的人","一種人"],["只能帶一樣東西去無人島","一樣東西"],
+  ["小時候的夢想職業","一種職業"],["用一個詞形容你的房間","一個形容詞"],["你最常說的口頭禪","一句很短的話"],["你覺得最被高估的食物","一種食物"],
+  ["最想去旅行的地方","一個地方"],["手機裡最常開的 App","一個 App"],["如果你是一種動物","一種動物"],["你最怕的東西","一樣東西或生物"],
+  ["讓你瞬間心情變好的事","一件事"],["你最拿手的料理","一道菜"],["最想擁有的超能力","一種能力"]];
+
+const BROKER = "wss://broker.emqx.io:8084/mqtt", TOPIC = "zhuangsuan-v1/";
+const rnd = n => Math.floor(Math.random()*n);
+const rid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SS = {
+  get(k){ try{return JSON.parse(sessionStorage.getItem(k)||"null")}catch(e){return null} },
+  set(k,v){ try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){} },
+  del(k){ try{sessionStorage.removeItem(k)}catch(e){} }
+};
+
+/* ---------- 狀態 ---------- */
+let me = SS.get("zs-me") || {pid:rid(), name:"", code:"", host:false, view:false};
+let G = null;                 /* 整場遊戲狀態：房主的手機說了算，其他人收廣播 */
+let net = null, conn = "off", lastHeard = 0;
+let L = {seq:-1};             /* 只存在自己手機上的暫時狀態，換階段就重設 */
+let joinCode = "", note = "", quitArmed = false, lastHtml = null;
+let localT = [], tickT = null, hostT = null;
+const saveMe = () => SS.set("zs-me", me);
+const isHost = () => me.host;
+const P = id => G.players.find(p=>p.id===id);
+const pn = id => { const p=P(id); return p?esc(p.name):"？"; };
+const mine = () => G && G.players.some(p=>p.id===me.pid);
+const allIn = o => G.players.every(p=>o[p.id]!==undefined);
+const cnt = o => G.players.filter(p=>o[p.id]!==undefined).length;
+
+let ac;
+function unlockAudio(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume(); }catch(e){} }
+function beep(f,d){ try{ if(!ac) return; const o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.18,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d);}catch(e){} }
+
+/* ---------- 連線 ---------- */
+function connect(){
+  if(net){ try{net.end(true)}catch(e){} net=null; }
+  if(typeof mqtt==="undefined"){ conn="off"; note="連線元件沒有載入。請確認網路後重新整理。"; return; }
+  conn="connecting";
+  const c = net = mqtt.connect(BROKER,{clientId:"zs-"+me.pid+"-"+rid(),clean:true,reconnectPeriod:2000,connectTimeout:8000});
+  c.on("connect",()=>{ if(c!==net) return; conn="on";
+    c.subscribe(TOPIC+me.code+(me.host?"/up":"/st"),{qos:1});
+    if(me.host) publish(); else hello(); render(); });
+  c.on("close",()=>{ if(c!==net) return; conn="connecting"; render(); });
+  c.on("message",(t,p)=>{ if(c!==net) return; let m; try{m=JSON.parse(p.toString())}catch(e){return}
+    me.host ? hostHandle(m) : clientHandle(m); });
+}
+function pub(sub,m){ try{ net && net.publish(TOPIC+me.code+sub,JSON.stringify(m),{qos:1}); }catch(e){} }
+function sendUp(m){ m.pid=me.pid; if(me.host) hostHandle(m); else pub("/up",m); }
+function publish(){ if(!me.host||!G) return; SS.set("zs-G",G); pub("/st",{t:"state",G}); }
+function hello(){ if(me.view) pub("/up",{t:"peek",pid:me.pid}); else sendUp({t:"join",name:me.name}); }
+function push(){ sync(); publish(); render(); }
+
+function clientHandle(m){
+  if(!m) return;
+  if(m.t==="seat" && m.to===me.pid){ me.pid=m.id; saveMe(); return; }
+  if(m.t==="bye"){ leave(); note="房主關閉了房間。"; render(); return; }
+  if(m.t==="state" && m.G && m.G.code===me.code){ lastHeard=Date.now(); G=m.G; sync(); render(); }
+}
+
+/* 換階段時重設本機狀態、啟動本機倒數 */
+function sync(){
+  if(!G || G.seq===L.seq) return;
+  localT.forEach(t=>{clearInterval(t);clearTimeout(t)}); localT=[];
+  L = {seq:G.seq, pick:null, sent:false, cstage:null, talkEnd:0};
+  if(G.phase==="count"){
+    let n=3; L.cstage=3; beep(660,.15);
+    localT.push(setInterval(()=>{ n--; if(n>0){ L.cstage=n; beep(660,.15); } else { L.cstage="go"; beep(990,.6); localT.forEach(clearInterval); } render(); },1000));
+  }
+  if(G.phase==="talk") L.talkEnd = Date.now()+G.cfg.talk*1000;
+}
+
+/* ---------- 規則（只在房主手機上執行） ---------- */
+function newG(){ return {code:me.code, seq:0, phase:"lobby", host:me.pid, players:[{id:me.pid,name:me.name,score:0}],
+  cfg:{hands:3,talk:60}, hand:0, try:0, maxTries:3, final:false, cat:null, lastCat:null, qi:0, faker:null, lastFaker:null,
+  used:[], ready:{}, votes:{}, answers:{}, res:null, gone:{}}; }
+function setPhase(p){ G.phase=p; G.seq++; }
+function uniq(name){ let n=name,i=2; while(G.players.some(p=>p.name===n)) n=name.slice(0,6)+i++; return n; }
+
+function hostHandle(m){
+  if(!G || !m || typeof m.pid!=="string") return;
+  if(m.t==="peek"){ publish(); return; }
+  const p = P(m.pid);
+  if(m.t==="join"){
+    if(G.gone[m.pid]){ publish(); return; }
+    const name = String(m.name||"").trim().slice(0,8) || "玩家";
+    if(p){ publish(); return; }
+    if(G.phase!=="lobby"){                       /* 遊戲中斷線重開：用同名字接回原座位 */
+      const same = G.players.find(x=>x.name===name && x.id!==me.pid);
+      if(same) pub("/st",{t:"seat",to:m.pid,id:same.id});
+      publish(); return;
+    }
+    if(G.players.length>=8){ publish(); return; }
+    G.players.push({id:m.pid,name:uniq(name),score:0}); push(); return;
+  }
+  if(!p) return;
+  if(m.t==="ready" && G.phase==="task"){ G.ready[m.pid]=1; allIn(G.ready) ? startCount() : push(); }
+  else if(m.t==="ans" && G.phase==="ftask"){ G.answers[m.pid]=String(m.text||"").trim().slice(0,20)||"（空白）";
+    if(allIn(G.answers)){ setPhase("fshow"); } push(); }
+  else if(m.t==="vote" && G.phase==="vote"){ if(m.to===m.pid || !P(m.to)) return; G.votes[m.pid]=m.to; allIn(G.votes) ? resolve() : push(); }
+}
+
+function startGame(){
+  G.players.forEach(p=>p.score=0);
+  Object.assign(G,{hand:0,final:false,used:[],lastCat:null,lastFaker:null,res:null});
+  newHand();
+}
+function newHand(){
+  G.hand++; G.try=0;
+  const ids = G.players.map(p=>p.id).filter(i=>i!==G.lastFaker);
+  G.faker = G.lastFaker = ids[rnd(ids.length)];
+  if(G.hand>G.cfg.hands){ G.final=true; G.maxTries=2; G.cat=null; setPhase("fintro"); push(); return; }
+  G.final=false; G.maxTries=3;
+  const pool = CATS.map(c=>c.id).filter(c=>c!==G.lastCat);
+  G.cat = G.lastCat = pool[rnd(pool.length)];
+  nextTry();
+}
+function nextTry(){
+  G.try++;
+  const key = G.final?"F":G.cat, n = G.final?FINAL.length:CAT[G.cat].q.length;
+  let free=[]; for(let i=0;i<n;i++) if(!G.used.includes(key+":"+i)) free.push(i);
+  if(!free.length){ G.used=G.used.filter(u=>!u.startsWith(key+":")); for(let i=0;i<n;i++) free.push(i); }
+  G.qi = free[rnd(free.length)]; G.used.push(key+":"+G.qi);
+  G.ready={}; G.votes={}; G.answers={}; G.res=null;
+  setPhase(G.final?"ftask":"task"); push();
+}
+function startCount(){
+  setPhase("count"); push();
+  clearTimeout(hostT); hostT=setTimeout(()=>{ if(G && G.phase==="count"){ setPhase("show"); push(); } },7000);
+}
+function toTalk(){ if(G.cfg.talk){ setPhase("talk"); push(); } else toVote(); }
+function toVote(){ G.votes={}; setPhase("vote"); push(); }
+
+/* 計分：過半的其他玩家投中才算抓到。越早抓到獎金越高；裝的人每撐過一題都拿分。 */
+function scoreTry(votes,faker,ids,tryNo,maxTries,mult){
+  const others=ids.filter(i=>i!==faker), hits=others.filter(i=>votes[i]===faker);
+  const caught=hits.length>others.length/2, over=caught||tryNo>=maxTries;
+  const counts={}, delta={}; ids.forEach(i=>{counts[i]=0;delta[i]=0});
+  ids.forEach(i=>{ if(votes[i]!==undefined && counts[votes[i]]!==undefined) counts[votes[i]]++; });
+  hits.forEach(i=>delta[i]+=100);
+  if(caught){ const bonus=Math.max(100,300-(tryNo-1)*100); others.forEach(i=>delta[i]+=bonus); }
+  else { delta[faker]+=200; if(over) delta[faker]+=200; }
+  ids.forEach(i=>delta[i]*=mult);
+  return {caught,over,counts,delta};
+}
+function resolve(){
+  const r = scoreTry(G.votes,G.faker,G.players.map(p=>p.id),G.try,G.maxTries,G.final?2:1);
+  G.players.forEach(p=>p.score+=r.delta[p.id]||0);
+  G.res=r; setPhase("res"); push();
+}
+
+/* ---------- 畫面 ---------- */
+const GARLIC = `<svg class="garlic" viewBox="0 0 120 120" role="img" aria-label="戴著眼鏡和假鬍子的蒜頭">
+<path d="M60 20c-3-8 4-14 9-15-2 5-3 10-1 16z" fill="#86dc6c"/>
+<path d="M60 18C54 40 18 50 18 80c0 22 20 31 42 31s42-9 42-31C102 50 66 40 60 18Z" fill="#f7f1fb"/>
+<path d="M44 58c-8 14-8 34 0 48M76 58c8 14 8 34 0 48" fill="none" stroke="#d9c9e8" stroke-width="3" stroke-linecap="round"/>
+<circle cx="45" cy="72" r="11" fill="#22122e" stroke="#22122e" stroke-width="3"/><circle cx="75" cy="72" r="11" fill="#22122e" stroke="#22122e" stroke-width="3"/>
+<circle cx="45" cy="72" r="8" fill="#fff"/><circle cx="75" cy="72" r="8" fill="#fff"/>
+<circle cx="47" cy="73" r="3.5" fill="#22122e"/><circle cx="73" cy="73" r="3.5" fill="#22122e"/>
+<path d="M56 72h8" stroke="#22122e" stroke-width="4"/>
+<path d="M60 84c-6-4-16-2-20 6 8 2 16 1 20-3 4 4 12 5 20 3-4-8-14-10-20-6Z" fill="#ff5a3c"/>
+</svg>`;
+
+function leaveBtn(){ return `<button class="link" data-act="leave">${quitArmed?"再按一次確定離開":"離開房間"}</button>`; }
+function statusBar(){
+  if(conn!=="on") return `<div class="st">連線中，請稍等…</div>`;
+  if(!me.host && G && Date.now()-lastHeard>12000) return `<div class="st">房主離線中，等他回來就會繼續。</div>`;
+  return "";
+}
+function bar(){
+  const where = G.phase==="lobby" ? `房號 <b>${esc(G.code)}</b>` : G.phase==="over" ? "遊戲結束"
+    : G.final ? `決勝局${G.try?`・第 <b>${G.try}</b> / 2 題`:""}` : `第 <b>${G.hand}</b> / ${G.cfg.hands} 局・第 <b>${G.try}</b> 題`;
+  const my = P(me.pid);
+  return `${statusBar()}<div class="top"><span>${where}${my&&G.phase!=="lobby"?`　${esc(my.name)} <b>${my.score}</b> 分`:""}</span>${leaveBtn()}</div>`;
+}
+function catHead(){ if(G.final) return `<div class="row"><span class="badge sm">字</span><span class="label">決勝局・打字題</span></div>`;
+  const c=CAT[G.cat]; return `<div class="row"><span class="badge sm">${c.ch}</span><span class="label">${c.name}</span></div>`; }
+function hostBtn(label,act,waitText){ return isHost() ? `<button class="btn" data-act="${act}">${label}</button>` : `<p class="center" style="text-align:center">${waitText||"等房主按下一步"}</p>`; }
+function pubPrompt(){ return G.final ? FINAL[G.qi][0] : CAT[G.cat].pub(CAT[G.cat].q[G.qi]); }
+function answersCard(){ return `<div class="card stack"><div><p>題目</p><p class="big">${esc(FINAL[G.qi][0])}</p>
+  <p style="font-size:14px">裝蒜的人只看到提示：${esc(FINAL[G.qi][1])}</p></div>
+  <div class="answers">${G.players.map(p=>`<span>${esc(p.name)}</span><span class="a">${esc(G.answers[p.id]||"（沒回答）")}</span>`).join("")}</div></div>`; }
+function qrSvg(url){ try{ const q=qrcode(0,"M"); q.addData(url); q.make(); return `<div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div>`; }catch(e){ return ""; } }
+function waiting(o,label,forceLabel){ return `<div class="grow"></div><div class="stack center"><h2>${label}</h2><p class="big">${cnt(o)} / ${G.players.length}</p></div><div class="grow"></div>
+  ${isHost()?`<button class="btn alt" data-act="force">${forceLabel}</button>`:""}`; }
+
+const V = {
+  home(){ return `
+    <div class="stack center" style="padding-top:8px">${GARLIC}
+      <h1>誰在裝蒜</h1>
+      <p>3 到 8 人，每人用自己的手機。<br>有一個人不知道題目，把他抓出來。</p></div>
+    ${note?`<div class="st">${esc(note)}</div>`:""}
+    <div class="stack"><label class="label" for="name">你的名字</label>
+      <input class="field" id="name" maxlength="8" placeholder="最多 8 個字" value="${esc(me.name)}" autocomplete="off"></div>
+    <button class="btn" data-act="host">開新房間</button>
+    <div class="stack"><label class="label" for="code">或加入朋友的房間</label>
+      <div class="row" style="flex-wrap:nowrap"><input class="field" id="code" inputmode="numeric" maxlength="4" placeholder="4 位數房號" value="${esc(joinCode)}" autocomplete="off" style="min-width:0;flex:1">
+      <button class="btn alt" data-act="join" style="width:auto;white-space:nowrap">加入</button></div>
+      <button class="link" data-act="watch">把這台裝置當大螢幕（不參加，只顯示）</button></div>
+    <div class="card"><div class="label" style="margin-bottom:8px">怎麼玩</div>
+      <ol class="rules">
+        <li>每個人在自己手機上看題目。有一個人看不到，他是裝蒜的人。</li>
+        <li>倒數結束，所有人同時做動作，然後公布題目、互相質問。</li>
+        <li>各自投票。過半的人投中才算抓到。</li>
+        <li>沒抓到就同一個人再裝一題，最多三題。越早抓到分數越高，他撐越久分數越高。</li>
+        <li>最後是決勝局：打字作答，分數加倍。</li>
+      </ol></div>
+    <a class="link" href="solo.html">只有一支手機？改玩輪流傳的單機版</a>`; },
+
+  wait(msg){ return `${statusBar()}<div class="grow"></div><div class="stack center">${GARLIC}<p class="big">${esc(msg)}</p></div><div class="grow"></div>
+    <div class="center" style="text-align:center">${leaveBtn()}</div>`; },
+
+  lobby(){ const n=G.players.length, url=location.origin+location.pathname+"#"+G.code; return `
+    <div class="stack center"><p>房號</p><div class="code">${esc(G.code)}</div>${qrSvg(url)}
+      <p>掃 QR code，或開同一個網址輸入房號。</p></div>
+    <div class="card"><div class="label" style="margin-bottom:10px">已加入 ${n} 人（3 到 8 人）</div><div class="plist">
+      ${G.players.map(p=>`<span class="who">${esc(p.name)}${p.id===G.host?`<span class="tag y">房主</span>`:""}${p.id===me.pid?`<span class="tag">你</span>`:""}</span>
+        ${isHost()&&p.id!==me.pid?`<button data-act="kick" data-i="${esc(p.id)}" aria-label="移除 ${esc(p.name)}">×</button>`:`<span></span>`}`).join("")}</div></div>
+    ${isHost()?`
+    <div class="stack"><div class="label">局數（之後再加一場決勝局）</div><div class="row">
+      ${[2,3,4,5].map(r=>`<button class="chip ${G.cfg.hands===r?"on":""}" data-act="hands" data-v="${r}">${r} 局</button>`).join("")}</div></div>
+    <div class="stack"><div class="label">討論時間</div><div class="row">
+      ${[[30,"30 秒"],[60,"1 分鐘"],[90,"1 分半"],[0,"不計時"]].map(([v,t])=>`<button class="chip ${G.cfg.talk===v?"on":""}" data-act="talk" data-v="${v}">${t}</button>`).join("")}</div></div>
+    <div class="grow"></div>
+    <button class="btn" data-act="start" ${n<3?"disabled":""}>${n<3?"至少要 3 個人":"開始遊戲"}</button>`
+    :`<div class="grow"></div><p style="text-align:center">等房主開始遊戲</p>`}`; },
+
+  task(){ const c=CAT[G.cat], isF=me.pid===G.faker, p=c.q[G.qi];
+    if(me.view) return catHead()+waiting(G.ready,"大家正在看自己手機上的題目","");
+    if(G.ready[me.pid]||L.sent) return catHead()+waiting(G.ready,"等其他人準備好","不等了，直接倒數");
+    return `${catHead()}
+    <h2>${G.try>1?`第 ${G.try} 題，同一個人還在裝`:"這是你的題目"}</h2>
+    <button id="hold" aria-label="按住顯示題目">
+      <span class="cover">按住這裡看題目<br>放開就會蓋起來</span>
+      <span class="secret stack center">${isF
+        ?`<span class="big faker">你是裝蒜的人</span><span style="color:var(--skin)">你看不到題目。${c.fake}</span>`
+        :`<span class="big">${esc(c.task(p))}</span>`}</span>
+    </button>
+    <p>${c.all}</p>
+    <div class="grow"></div>
+    <button class="btn" data-act="ready">記住了，準備好了</button>`; },
+
+  count(){ return L.cstage==="go"
+    ? `<div class="grow"></div><div class="stack center"><div class="count pop" style="font-size:96px;color:var(--chili)">動作！</div><p class="big">定格，不要動</p></div><div class="grow"></div>`
+    : `<div class="grow"></div><div class="stack center"><p class="big">手機放下，看著大家</p><div class="count">${L.cstage||3}</div></div><div class="grow"></div>`; },
+
+  show(){ return `${catHead()}<div class="grow"></div>
+    <div class="stack center pop"><p>題目是</p><p class="big" style="font-size:30px">${esc(pubPrompt())}</p><p>看看四周。誰的動作怪怪的？</p></div>
+    <div class="grow"></div>${hostBtn(G.cfg.talk?"開始討論":"開始投票","next")}`; },
+
+  talk(){ return `${catHead()}
+    ${G.final?answersCard():`<div class="card"><p>題目</p><p class="big">${esc(pubPrompt())}</p></div>`}
+    <div class="grow"></div>
+    <div class="stack center"><div class="timer" id="tm"></div><p>質問可疑的人，請他解釋。</p></div>
+    <div class="grow"></div>${hostBtn("開始投票","next")}`; },
+
+  vote(){
+    if(me.view) return catHead()+waiting(G.votes,"大家正在自己的手機上投票","");
+    if(G.votes[me.pid]||L.sent) return catHead()+waiting(G.votes,"等其他人投票","不等了，直接開票");
+    return `${catHead()}<h2>誰在裝蒜？</h2>
+    <div class="stack">${G.players.map(p=>p.id===me.pid?"":`<button class="pick ${L.pick===p.id?"on":""}" data-act="pick" data-i="${esc(p.id)}" aria-pressed="${L.pick===p.id}">${esc(p.name)}</button>`).join("")}</div>
+    <div class="grow"></div>
+    <button class="btn" data-act="cast" ${L.pick?"":"disabled"}>投下去</button>`; },
+
+  res(){ const r=G.res, last=G.final&&r.over;
+    const head = r.caught ? `<p>抓到了！裝蒜的是</p><h1 class="faker">${pn(G.faker)}</h1>`
+      : r.over ? `<p>沒人抓得到。一路裝到底的是</p><h1 class="faker">${pn(G.faker)}</h1>`
+      : `<h1>沒抓到</h1><p class="big" style="color:var(--butter)">他還在裝。換一題，同一個人。</p>`;
+    const nextLabel = !r.over ? `第 ${G.try+1} 題` : last ? "看最後排名" : G.hand>=G.cfg.hands ? "進入決勝局" : "下一局";
+    return `<div class="stack center pop">${head}</div>
+    <div class="card"><div class="tally">
+      ${G.players.map(p=>`<span class="who ${r.over&&p.id===G.faker?"is":""}">${esc(p.name)}<small>${G.votes[p.id]?"投給 "+pn(G.votes[p.id]):"沒投票"}</small></span>
+        <span class="v">得 ${r.counts[p.id]} 票</span><span class="d">${r.delta[p.id]?"+"+r.delta[p.id]:""}</span>`).join("")}</div></div>
+    <p style="font-size:14px">題目：${esc(pubPrompt())}</p>
+    <div class="grow"></div>${hostBtn(nextLabel,"next")}`; },
+
+  fintro(){ return `<div class="grow"></div>
+    <div class="stack center"><span class="badge">字</span><h1>決勝局</h1>
+      <p class="big">每個人打字回答同一個問題。</p>
+      <p>裝蒜的人看不到問題，只知道答案是哪一類。<br>一共兩題，分數加倍。</p></div>
+    <div class="grow"></div>${hostBtn("開始決勝局","next")}`; },
+
+  ftask(){ const isF=me.pid===G.faker, f=FINAL[G.qi];
+    if(me.view) return catHead()+waiting(G.answers,"大家正在自己的手機上作答","");
+    if(G.answers[me.pid]||L.sent) return catHead()+waiting(G.answers,"等其他人作答","不等了，直接公布");
+    return `${catHead()}
+    ${isF?`<h2 class="faker">你是裝蒜的人</h2><p class="big">你看不到問題。只知道答案是：${esc(f[1])}</p><p>寫一個看起來合理的答案。</p>`
+         :`<h2>回答這個問題</h2><p class="big">${esc(f[0])}</p>`}
+    <input class="field" id="ans" maxlength="20" placeholder="最多 20 個字" autocomplete="off" aria-label="你的答案">
+    <div class="grow"></div>
+    <button class="btn" data-act="ans">送出答案</button>`; },
+
+  fshow(){ return `${catHead()}${answersCard()}<div class="grow"></div>${hostBtn(G.cfg.talk?"開始討論":"開始投票","next")}`; },
+
+  over(){ const order=G.players.slice().sort((a,b)=>b.score-a.score), best=order[0].score;
+    return `<div class="stack center" style="padding-top:8px">${GARLIC}<h1>遊戲結束</h1></div>
+    <div class="card"><div class="rank">
+      ${order.map(p=>`<span class="n">${order.findIndex(o=>o.score===p.score)+1}</span>
+        <span class="${p.score===best?"first":""}" style="overflow-wrap:anywhere">${esc(p.name)}</span><span class="s">${p.score}</span>`).join("")}</div></div>
+    <div class="grow"></div>${hostBtn("同一批人再玩一場","again","等房主決定要不要再玩一場")}`; }
+};
+
+function view(){
+  if(!me.code) return V.home();
+  if(!G) return V.wait("正在連線到房間 "+me.code+"…");
+  if(G.gone[me.pid]) return V.wait("你已被移出這個房間。");
+  if(!me.view && !mine()) return V.wait(G.phase==="lobby"?"正在加入…":"這場已經開始了。下一場開始前會自動加入。");
+  return bar()+V[G.phase]();
+}
+function render(){
+  const app=document.getElementById("app");
+  const html=view(); if(html===lastHtml) return; lastHtml=html;
+  app.className = me.view&&me.code ? "screen" : "";
+  app.innerHTML=html;
+  clearInterval(tickT); tickT=null;
+  const h=document.getElementById("hold");
+  if(h){ const on=e=>{e.preventDefault();h.classList.add("show");}, off=()=>h.classList.remove("show");
+    h.addEventListener("pointerdown",on);
+    ["pointerup","pointercancel","pointerleave","keyup"].forEach(ev=>h.addEventListener(ev,off));
+    h.addEventListener("contextmenu",e=>e.preventDefault());
+    h.addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter") on(e); }); }
+  const tm=document.getElementById("tm");
+  if(tm){ let done=false; const tick=()=>{ const left=Math.max(0,Math.ceil((L.talkEnd-Date.now())/1000));
+      tm.textContent = left>0 ? Math.floor(left/60)+":"+String(left%60).padStart(2,"0") : "時間到";
+      if(left<=0 && !done){ done=true; beep(440,.5); clearInterval(tickT); } };
+    tick(); tickT=setInterval(tick,250); }
+}
+
+/* ---------- 操作 ---------- */
+function needName(){ me.name=me.name.trim().slice(0,8); if(!me.name){ note="先輸入你的名字。"; return false; } note=""; return true; }
+function leave(){
+  if(me.host && G) pub("/st",{t:"bye"});
+  const c=net; net=null; if(c) setTimeout(()=>{ try{c.end(true)}catch(e){} },300);
+  clearTimeout(hostT); G=null; conn="off"; L={seq:-1};
+  me.code=""; me.host=false; me.view=false; saveMe(); SS.del("zs-G");
+}
+const ACT = {
+  host(){ if(!needName()) return; me.code=String(1000+rnd(9000)); me.host=true; me.view=false; G=newG(); saveMe(); SS.set("zs-G",G); connect(); },
+  join(){ if(!needName()) return; if(!/^\d{4}$/.test(joinCode)){ note="請輸入 4 位數房號。"; return; }
+    me.code=joinCode; me.host=false; me.view=false; G=null; lastHeard=Date.now(); saveMe(); connect(); },
+  watch(){ if(!/^\d{4}$/.test(joinCode)){ note="先在上面輸入 4 位數房號，再按這裡。"; return; }
+    note=""; me.code=joinCode; me.host=false; me.view=true; G=null; lastHeard=Date.now(); saveMe(); connect(); },
+  leave(){ if(quitArmed){ quitArmed=false; leave(); } else { quitArmed=true; setTimeout(()=>{quitArmed=false;render();},3000); } },
+  kick(d){ if(!isHost()||G.phase!=="lobby") return; G.players=G.players.filter(p=>p.id!==d.i); G.gone[d.i]=1; push(); },
+  hands(d){ if(isHost()){ G.cfg.hands=+d.v; push(); } },
+  talk(d){ if(isHost()){ G.cfg.talk=+d.v; push(); } },
+  start(){ if(isHost() && G.players.length>=3) startGame(); },
+  ready(){ L.sent=true; sendUp({t:"ready"}); },
+  pick(d){ L.pick=d.i; },
+  cast(){ if(!L.pick) return; L.sent=true; sendUp({t:"vote",to:L.pick}); },
+  ans(){ const el=document.getElementById("ans"), v=el?el.value.trim():""; if(!v) return; L.sent=true; sendUp({t:"ans",text:v}); },
+  force(){ if(!isHost()) return;
+    if(G.phase==="task") startCount(); else if(G.phase==="ftask"){ setPhase("fshow"); push(); } else if(G.phase==="vote") resolve(); },
+  next(){ if(!isHost()) return; const ph=G.phase;
+    if(ph==="show"||ph==="fshow") toTalk(); else if(ph==="talk") toVote(); else if(ph==="fintro") nextTry();
+    else if(ph==="res"){ if(!G.res.over) nextTry(); else if(G.final){ setPhase("over"); push(); } else newHand(); } },
+  again(){ if(!isHost()) return; G.players.forEach(p=>p.score=0); G.final=false; G.hand=0; G.try=0; setPhase("lobby"); push(); }
+};
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"); if(!b||b.disabled) return;
+  unlockAudio();
+  if(b.dataset.act!=="leave") quitArmed=false;
+  ACT[b.dataset.act](b.dataset); render();
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="name"){ me.name=t.value; saveMe(); }
+  if(t.id==="code"){ joinCode=t.value.replace(/\D/g,"").slice(0,4); if(t.value!==joinCode) t.value=joinCode; }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.id==="ans"){ ACT.ans(); render(); } });
+
+/* 定時：房主重播狀態；其他人沒收到就重新打招呼 */
+setInterval(()=>{
+  if(!me.code) return;
+  if(me.host) publish(); else if(conn==="on" && (!G || (!me.view && !mine()))) hello();
+  render();
+},4000);
+
+(function start(){
+  const h=(location.hash||"").slice(1); if(/^\d{4}$/.test(h)) joinCode=h;
+  if(me.code){
+    if(me.host){ G=SS.get("zs-G"); if(!G||G.code!==me.code){ me.code=""; me.host=false; G=null; saveMe(); }
+      else { sync(); if(G.phase==="count") hostT=setTimeout(()=>{ if(G&&G.phase==="count"){ setPhase("show"); push(); } },4000); } }
+    if(me.code){ lastHeard=Date.now(); connect(); }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

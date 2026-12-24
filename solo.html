@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>誰在裝蒜</title>
+<meta name="claude:search" content="誰在裝蒜是一款原創的繁體中文派對遊戲，3 到 8 人共用一支手機輪流傳。每回合有一個人不知道題目，要跟著大家舉手、比數字、指人、做表情來混過去，其他人投票抓出他。深紫色背景配蒜頭吉祥物，屬於找出偽裝者、社交推理、聚會破冰類的遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 版面：單欄、手機直向、一個畫面一件事，主要按鈕固定在下方 */
+  color-scheme:dark;
+  --plum:#22122e;      /* 背景：深茄紫 */
+  --plum-2:#34204a;    /* 卡片 */
+  --plum-3:#4a3166;    /* 邊框、次要按鈕 */
+  --skin:#f7f1fb;      /* 蒜皮白：主要文字 */
+  --mute:#b9a6cc;      /* 次要文字 */
+  --chili:#ff5a3c;     /* 主色：辣椒紅 */
+  --sprout:#86dc6c;    /* 蒜苗綠：正確、安全 */
+  --butter:#ffd23f;    /* 奶油黃：強調、分數 */
+  --display:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--plum);color:var(--skin);font-family:var(--body);font-size:17px;line-height:1.6;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{max-width:480px;min-height:100%;margin:0 auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--display);font-weight:900;line-height:1.2;text-wrap:balance}
+h1{font-size:44px;letter-spacing:.04em}
+h2{font-size:28px}
+p{color:var(--mute)}
+.grow{flex:1}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.top b{color:var(--butter);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.btn{min-height:58px;padding:12px 20px;font-weight:900;font-size:19px;background:var(--chili);color:#fff;width:100%;
+  box-shadow:0 5px 0 #b6331c;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b6331c}
+.btn[disabled]{background:var(--plum-3);color:var(--mute);box-shadow:none;cursor:not-allowed}
+.btn.alt{background:var(--plum-3);box-shadow:0 5px 0 #2c1a40}
+.link{background:none;color:var(--mute);font-size:14px;padding:8px 4px;text-decoration:underline}
+.card{background:var(--plum-2);border-radius:20px;padding:18px}
+.chip{min-height:44px;padding:8px 16px;background:var(--plum-2);border:2px solid var(--plum-3);font-weight:700;color:var(--mute)}
+.chip.on{border-color:var(--butter);color:var(--butter);background:#3d2a1e}
+.badge{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--butter);color:var(--plum);
+  font-family:var(--display);font-weight:900;font-size:34px;transform:rotate(-5deg)}
+.badge.sm{width:34px;height:34px;font-size:18px;border-radius:10px;transform:none}
+.big{font-family:var(--display);font-weight:900;font-size:26px;line-height:1.35;color:var(--skin);text-wrap:balance}
+.name{color:var(--butter)}
+ol.rules{padding-left:1.4em;color:var(--skin);display:flex;flex-direction:column;gap:6px}
+ol.rules li::marker{color:var(--butter);font-weight:900}
+.player{display:flex;gap:8px;align-items:center}
+.player input{flex:1;min-width:0;height:50px;border-radius:14px;border:2px solid var(--plum-3);background:var(--plum-2);
+  color:var(--skin);font:inherit;font-weight:700;padding:0 14px}
+.player button{width:50px;height:50px;background:var(--plum-2);color:var(--mute);font-size:22px}
+.label{font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.08em}
+#hold{min-height:240px;width:100%;background:var(--plum-2);border:3px dashed var(--plum-3);border-radius:24px;padding:22px;
+  user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;display:grid;place-items:center}
+#hold .cover{font-weight:900;font-size:22px;color:var(--mute)}
+#hold .secret{display:none}
+#hold.show{border-style:solid;border-color:var(--butter)}
+#hold.show .cover{display:none}
+#hold.show .secret{display:flex}
+.faker{color:var(--chili)}
+.count{font-family:var(--display);font-weight:900;font-size:160px;line-height:1;color:var(--butter);font-variant-numeric:tabular-nums}
+.timer{font-family:var(--display);font-weight:900;font-size:72px;line-height:1;color:var(--butter);font-variant-numeric:tabular-nums}
+.pick{min-height:56px;width:100%;text-align:left;padding:10px 18px;background:var(--plum-2);border:2px solid var(--plum-3);font-weight:700;font-size:19px}
+.pick.on{border-color:var(--chili);background:#4a1f22}
+.tally{display:grid;grid-template-columns:1fr auto auto;gap:8px 14px;align-items:center;font-variant-numeric:tabular-nums}
+.tally .who{font-weight:700;overflow-wrap:anywhere}
+.tally .is{color:var(--chili)}
+.tally .d{color:var(--sprout);font-weight:900;min-width:2.5em;text-align:right}
+.tally .v{color:var(--mute);font-size:15px}
+.rank{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center;font-variant-numeric:tabular-nums}
+.rank .n{font-weight:900;color:var(--mute)}
+.rank .s{font-weight:900;color:var(--butter);font-size:22px}
+.rank .first{color:var(--butter);font-size:22px;font-weight:900}
+.garlic{width:150px;height:150px}
+@keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .25s ease-out}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+/* ---------- 題庫（全部原創） ---------- */
+const CATS = [
+  {id:"hand", ch:"舉", name:"舉手題",
+   all:"倒數結束時，符合的人舉手，不符合的人不動。然後定格。",
+   task:p=>`如果你「${p}」，倒數結束時舉手。沒有就別動。`,
+   pub:p=>`${p}的人舉手`,
+   fake:"大家會舉手或不舉手。自己決定舉不舉，被問到就掰一個理由。",
+   q:["今天出門前照鏡子超過一分鐘","曾經假裝沒看到訊息","手機裡有超過一萬張照片","曾經在開會或上課時睡著","這個月吃過三次以上的鹹酥雞","曾經對著寵物講心事","會把最喜歡的菜留到最後吃","曾經走錯廁所","鬧鐘要設三個以上才起得來","曾經在 KTV 搶過麥克風","買過只用一次的運動器材","曾經叫錯老師或主管的名字","吃火鍋一定要加芋頭","曾經追劇追到天亮","曾經跟語音助理吵架","覺得香菜很好吃"]},
+  {id:"num", ch:"數", name:"數字題",
+   all:"倒數結束時，用一隻手比出 0 到 5 的數字。然後定格。",
+   task:p=>`用手指比出數字（0 到 5，超過就比 5）：${p}`,
+   pub:p=>p,
+   fake:"大家會用手指比 0 到 5。挑一個數字比出來，準備好解釋。",
+   q:["你一天喝幾杯手搖飲或咖啡","你有幾個兄弟姊妹","你今天按了幾次貪睡","你手機桌面有幾頁","你會煮幾道不會失敗的菜","你一週外食幾天","你現在身上有幾個口袋","你去過幾個國家","你給今天的心情打幾分","你能吃多辣","你家有幾把便利商店買的雨傘","你這週運動了幾天","你有幾個串流平台的帳號","你搬過幾次家"]},
+  {id:"point", ch:"指", name:"指人題",
+   all:"倒數結束時，用手指向一個人。然後定格。",
+   task:p=>`倒數結束時，指向你覺得「${p}」的人。`,
+   pub:p=>`指向${p}的人`,
+   fake:"大家會指向某個人。隨便指一個，準備好說為什麼。",
+   q:["最可能在末日活到最後","最會迷路","最可能中了樂透卻不講","最適合當吃到飽的隊長","回訊息最慢","最可能偷偷經營粉絲專頁","最可能跟路邊的貓聊起來","最會殺價","最可能在鬼屋把朋友推出去","最可能睡過頭錯過班機","冰箱裡過期食物最多","最可能變成網紅","你最想交換一天人生","最會講冷笑話","最可能記得所有人的生日"]},
+  {id:"face", ch:"臉", name:"表情題",
+   all:"倒數結束時，做出一個表情。然後定格。",
+   task:p=>`倒數結束時，做出這個表情：${p}`,
+   pub:p=>`表情：${p}`,
+   fake:"大家會做出某種表情。先偷看一眼再跟上，表情盡量模糊。",
+   q:["發現珍奶沒附吸管","踩到一灘不明液體","主管說「有空嗎？聊一下」","帳單比想像中多一個零","咬到一大口芥末","聽到錄音裡自己的聲音","發現手機只剩 1% 電","收到不想要的禮物還要說謝謝","在安靜的圖書館肚子叫了","發現最後一塊雞排被吃掉","聞到你最愛的臭豆腐","發現今天其實放假","拍團體照被要求「再靠近一點」","電梯門關上前跟外面的人對到眼"]},
+  {id:"thumb", ch:"讚", name:"比讚題",
+   all:"倒數結束時，比讚或比倒讚。然後定格。",
+   task:p=>`你喜歡「${p}」嗎？喜歡比讚，不喜歡比倒讚。`,
+   pub:p=>`${p}：喜歡比讚，不喜歡倒讚`,
+   fake:"大家會比讚或倒讚。選一邊，準備好你的立場。",
+   q:["鳳梨放在披薩上","早上六點起床運動","一個人去看電影","冬天吃冰","用語音訊息聊天","旅行前排滿整張行程表","在群組發長輩圖","肉粽加花生粉","開會開鏡頭","全糖珍珠奶茶","假日跟同事出去玩","恐怖片","吃飯前先拍照","只帶現金出門"]},
+  {id:"pick", ch:"選", name:"二選一",
+   all:"倒數結束時，舉左手或右手。然後定格。",
+   task:p=>{const[a,b]=p.split("|");return `${a} 還是 ${b}？選「${a}」舉左手，選「${b}」舉右手。`},
+   pub:p=>{const[a,b]=p.split("|");return `${a}（左手）還是 ${b}（右手）`},
+   fake:"大家會舉左手或右手。選一隻手舉起來，準備好理由。",
+   q:["貓|狗","山|海","甜豆花|鹹豆花","早起|熬夜","打字|打電話","火鍋|燒烤","夏天|冬天","靠窗|靠走道","捷運|公車","紙本書|電子書","飯|麵","回到過去|前往未來","會飛|會隱形","先苦後甘|先甘後苦"]},
+  {id:"sound", ch:"聲", name:"聲音題",
+   all:"倒數結束時，所有人同時發出一個聲音。",
+   task:p=>`倒數結束時，發出這個聲音：${p}`,
+   pub:p=>`聲音：${p}`,
+   fake:"大家會同時發出某種聲音。慢半拍跟上，聲音小一點。",
+   q:["早上被鬧鐘吵醒","喝到第一口冰飲料","赤腳踩到積木","看到超可愛的小狗","泡進熱水澡","聽到「今天提早下班」","發現忘記帶鑰匙","吃到超酸的檸檬","被冷氣滴水滴到","看到蟑螂飛起來","伸一個大懶腰","機車發不動"]}
+];
+const CAT = Object.fromEntries(CATS.map(c=>[c.id,c]));
+const KEY = "garlic-game-v1";
+
+/* ---------- 狀態 ---------- */
+let S;
+const fresh = () => ({screen:"home", players:[{name:"",score:0},{name:"",score:0},{name:"",score:0}],
+  rounds:6, talk:60, cats:CATS.map(c=>c.id), round:0, used:[], cur:null});
+let stage="ready", timers=[], seen=false, quitArmed=false;
+
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} }
+function clearTimers(){ timers.forEach(t=>{clearTimeout(t);clearInterval(t)}); timers=[]; }
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = n => Math.floor(Math.random()*n);
+const pname = i => esc(S.players[i].name);
+
+let ac;
+function beep(f,d){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.18,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d);}catch(e){} }
+
+/* ---------- 規則 ---------- */
+function nextRound(){
+  S.round++;
+  let pool=S.cats.slice();
+  if(pool.length>1 && S.cur) pool=pool.filter(c=>c!==S.cur.cat);
+  const cat=pool[rnd(pool.length)];
+  const qs=CAT[cat].q;
+  let free=qs.map((_,i)=>i).filter(i=>!S.used.includes(cat+":"+i));
+  if(!free.length){ S.used=S.used.filter(u=>!u.startsWith(cat+":")); free=qs.map((_,i)=>i); }
+  const qi=free[rnd(free.length)];
+  S.used.push(cat+":"+qi);
+  S.cur={cat, qi, faker:rnd(S.players.length), turn:0, votes:[], pick:null, talkEnd:0, caught:false, delta:[]};
+  S.screen="pass";
+}
+function tally(votes, faker, n){
+  const counts=Array(n).fill(0); votes.forEach(v=>counts[v]++);
+  const top=Math.max(...counts);
+  const caught = counts[faker]===top && counts.filter(c=>c===top).length===1;
+  const delta=Array(n).fill(0);
+  votes.forEach((v,i)=>{ if(v===faker && i!==faker) delta[i]+= caught?2:1; });
+  if(!caught) delta[faker]+=3;
+  return {counts,caught,delta};
+}
+function scoreRound(){
+  const r=tally(S.cur.votes,S.cur.faker,S.players.length);
+  S.cur.caught=r.caught; S.cur.delta=r.delta; S.cur.counts=r.counts;
+  S.players.forEach((p,i)=>p.score+=r.delta[i]);
+}
+
+/* ---------- 畫面 ---------- */
+const GARLIC = `<svg class="garlic" viewBox="0 0 120 120" role="img" aria-label="戴著眼鏡和假鬍子的蒜頭">
+<path d="M60 20c-3-8 4-14 9-15-2 5-3 10-1 16z" fill="#86dc6c"/>
+<path d="M60 18C54 40 18 50 18 80c0 22 20 31 42 31s42-9 42-31C102 50 66 40 60 18Z" fill="#f7f1fb"/>
+<path d="M44 58c-8 14-8 34 0 48M76 58c8 14 8 34 0 48" fill="none" stroke="#d9c9e8" stroke-width="3" stroke-linecap="round"/>
+<circle cx="45" cy="72" r="11" fill="#22122e" stroke="#22122e" stroke-width="3"/><circle cx="75" cy="72" r="11" fill="#22122e" stroke="#22122e" stroke-width="3"/>
+<circle cx="45" cy="72" r="8" fill="#fff"/><circle cx="75" cy="72" r="8" fill="#fff"/>
+<circle cx="47" cy="73" r="3.5" fill="#22122e"/><circle cx="73" cy="73" r="3.5" fill="#22122e"/>
+<path d="M56 72h8" stroke="#22122e" stroke-width="4"/>
+<path d="M60 84c-6-4-16-2-20 6 8 2 16 1 20-3 4 4 12 5 20 3-4-8-14-10-20-6Z" fill="#ff5a3c"/>
+</svg>`;
+
+function topBar(){
+  return `<div class="top"><span>第 <b>${S.round}</b> / ${S.rounds} 回合</span>
+  <button class="link" data-act="quit">${quitArmed?"再按一次確定結束":"結束遊戲"}</button></div>`;
+}
+function catHead(c){ return `<div class="row"><span class="badge sm">${c.ch}</span><span class="label">${c.name}</span></div>`; }
+
+const V = {
+  home(){ return `
+    <div class="stack center" style="padding-top:12px">${GARLIC}
+      <h1>誰在裝蒜</h1>
+      <p>3 到 8 人，一支手機輪流傳。<br>有一個人不知道題目，把他抓出來。</p></div>
+    <div class="card"><div class="label" style="margin-bottom:8px">怎麼玩</div>
+      <ol class="rules">
+        <li>手機輪流傳，每個人偷看自己的題目。</li>
+        <li>有一個人看不到題目，他是裝蒜的人。</li>
+        <li>倒數結束，所有人同時做動作。</li>
+        <li>公布題目，互相質問。</li>
+        <li>投票。抓到了大家得分，沒抓到他得分。</li>
+      </ol></div>
+    <div class="grow"></div>
+    <button class="btn" data-act="setup">開始</button>`; },
+
+  setup(){ const n=S.players.length; return `
+    <h2>誰要玩？</h2>
+    <div class="stack">${S.players.map((p,i)=>`<div class="player">
+      <input id="p${i}" data-i="${i}" maxlength="8" placeholder="玩家 ${i+1}" value="${esc(p.name)}" autocomplete="off" aria-label="玩家 ${i+1} 的名字">
+      <button data-act="del" data-i="${i}" ${n<=3?"disabled":""} aria-label="移除玩家 ${i+1}">×</button></div>`).join("")}
+      ${n<8?`<button class="chip" data-act="add">＋ 加一位玩家</button>`:""}</div>
+    <div class="stack"><div class="label">回合數</div><div class="row">
+      ${[4,6,8,10].map(r=>`<button class="chip ${S.rounds===r?"on":""}" data-act="rounds" data-v="${r}">${r} 回合</button>`).join("")}</div></div>
+    <div class="stack"><div class="label">討論時間</div><div class="row">
+      ${[[30,"30 秒"],[60,"1 分鐘"],[90,"1 分半"],[0,"不計時"]].map(([v,t])=>`<button class="chip ${S.talk===v?"on":""}" data-act="talk" data-v="${v}">${t}</button>`).join("")}</div></div>
+    <div class="stack"><div class="label">題型（至少選一種）</div><div class="row">
+      ${CATS.map(c=>`<button class="chip ${S.cats.includes(c.id)?"on":""}" data-act="cat" data-v="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${c.name}</button>`).join("")}</div></div>
+    <div class="grow"></div>
+    <button class="btn" data-act="begin">開始第 1 回合</button>`; },
+
+  pass(){ const c=CAT[S.cur.cat]; return `${topBar()}
+    <div class="grow"></div>
+    <div class="stack center"><span class="badge">${c.ch}</span>
+      <p>這回合是${c.name}。把手機交給</p>
+      <h1 class="name">${pname(S.cur.turn)}</h1>
+      <p>其他人請不要偷看。</p></div>
+    <div class="grow"></div>
+    <button class="btn" data-act="iam">我是${pname(S.cur.turn)}</button>`; },
+
+  reveal(){ const c=CAT[S.cur.cat], isF=S.cur.turn===S.cur.faker, p=c.q[S.cur.qi]; return `${topBar()}
+    ${catHead(c)}
+    <h2><span class="name">${pname(S.cur.turn)}</span>，這是你的題目</h2>
+    <button id="hold" aria-label="按住顯示題目">
+      <span class="cover">按住這裡看題目<br>放開就會蓋起來</span>
+      <span class="secret stack center">${isF
+        ?`<span class="big faker">你是裝蒜的人</span><span style="color:var(--skin)">你看不到題目。${c.fake}</span>`
+        :`<span class="big">${esc(c.task(p))}</span>`}</span>
+    </button>
+    <div class="grow"></div>
+    <button class="btn" id="nextp" data-act="nextp" disabled>記住了，傳給下一位</button>`; },
+
+  stage(){ const c=CAT[S.cur.cat], p=c.q[S.cur.qi];
+    if(stage==="ready") return `${topBar()}${catHead(c)}
+      <div class="grow"></div>
+      <div class="stack center"><h2>把手機放在中間</h2><p class="big">${c.all}</p></div>
+      <div class="grow"></div>
+      <button class="btn" data-act="count">所有人準備好了，開始倒數</button>`;
+    if(stage==="go") return `${topBar()}<div class="grow"></div>
+      <div class="stack center"><div class="count pop" style="font-size:96px;color:var(--chili)">動作！</div><p class="big">定格，不要動</p></div><div class="grow"></div>`;
+    if(stage==="show") return `${topBar()}${catHead(c)}
+      <div class="grow"></div>
+      <div class="stack center pop"><p>題目是</p><p class="big" style="font-size:30px">${esc(c.pub(p))}</p>
+        <p>看看四周。誰的動作怪怪的？</p></div>
+      <div class="grow"></div>
+      <button class="btn" data-act="totalk">${S.talk?"開始討論":"直接投票"}</button>`;
+    return `${topBar()}<div class="grow"></div><div class="stack center"><div class="count pop" id="cnt">${stage}</div></div><div class="grow"></div>`; },
+
+  talk(){ const c=CAT[S.cur.cat]; return `${topBar()}${catHead(c)}
+    <div class="card"><p>題目</p><p class="big">${esc(c.pub(c.q[S.cur.qi]))}</p></div>
+    <div class="grow"></div>
+    <div class="stack center"><div class="timer" id="tm"></div><p>質問可疑的人，請他解釋剛剛的動作。</p></div>
+    <div class="grow"></div>
+    <button class="btn" data-act="tovote">開始投票</button>`; },
+
+  votepass(){ return `${topBar()}
+    <div class="grow"></div>
+    <div class="stack center"><p>秘密投票。把手機交給</p><h1 class="name">${pname(S.cur.turn)}</h1></div>
+    <div class="grow"></div>
+    <button class="btn" data-act="viam">我是${pname(S.cur.turn)}</button>`; },
+
+  vote(){ const me=S.cur.turn; return `${topBar()}
+    <h2><span class="name">${pname(me)}</span>，誰在裝蒜？</h2>
+    <div class="stack">${S.players.map((p,i)=>i===me?"":`<button class="pick ${S.cur.pick===i?"on":""}" data-act="pick" data-i="${i}" aria-pressed="${S.cur.pick===i}">${esc(p.name)}</button>`).join("")}</div>
+    <div class="grow"></div>
+    <button class="btn" data-act="cast" ${S.cur.pick===null?"disabled":""}>投下去</button>`; },
+
+  result(){ const k=S.cur, c=CAT[k.cat], last=S.round>=S.rounds; return `${topBar()}
+    <div class="stack center pop">
+      <p>裝蒜的人是</p><h1 class="faker">${pname(k.faker)}</h1>
+      <p class="big" style="color:${k.caught?"var(--sprout)":"var(--butter)"}">${k.caught?"被抓到了":"成功混過去了"}</p></div>
+    <div class="card"><div class="tally">
+      ${S.players.map((p,i)=>`<span class="who ${i===k.faker?"is":""}">${esc(p.name)}</span>
+        <span class="v">${k.counts[i]} 票</span><span class="d">${k.delta[i]?"+"+k.delta[i]:""}</span>`).join("")}</div></div>
+    <p style="font-size:14px">題目：${esc(c.pub(c.q[k.qi]))}</p>
+    <div class="grow"></div>
+    <button class="btn" data-act="next">${last?"看最後排名":"下一回合"}</button>`; },
+
+  final(){ const order=S.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score); const best=order[0].score;
+    return `<div class="stack center" style="padding-top:12px">${GARLIC}<h1>遊戲結束</h1></div>
+    <div class="card"><div class="rank">
+      ${order.map((p,j)=>{const r=order.findIndex(o=>o.score===p.score)+1;return `<span class="n">${r}</span>
+        <span class="${p.score===best?"first":""}" style="overflow-wrap:anywhere">${esc(p.name)}</span><span class="s">${p.score}</span>`}).join("")}</div></div>
+    <div class="grow"></div>
+    <button class="btn" data-act="again">同一批人再玩一次</button>
+    <button class="btn alt" data-act="setup">換人或改設定</button>`; }
+};
+
+function render(){
+  clearTimers();
+  document.getElementById("app").innerHTML = V[S.screen]();
+  save();
+  if(S.screen==="reveal"){
+    const h=document.getElementById("hold"), nx=document.getElementById("nextp");
+    if(seen) nx.disabled=false;
+    const on=e=>{e.preventDefault();h.classList.add("show");seen=true;nx.disabled=false;};
+    const off=()=>h.classList.remove("show");
+    h.addEventListener("pointerdown",on);
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>h.addEventListener(ev,off));
+    h.addEventListener("contextmenu",e=>e.preventDefault());
+    h.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){on(e)}});
+    h.addEventListener("keyup",off);
+  }
+  if(S.screen==="talk"){
+    const el=document.getElementById("tm");
+    const tick=()=>{ const left=Math.max(0,Math.ceil((S.cur.talkEnd-Date.now())/1000));
+      el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+      if(left<=0){ el.textContent="時間到"; clearTimers(); beep(440,.5); } };
+    tick(); if(S.cur.talkEnd>Date.now()) timers.push(setInterval(tick,250));
+  }
+}
+
+function countdown(){
+  let n=3; stage=n; render(); beep(660,.15);
+  timers.push(setInterval(()=>{
+    n--;
+    if(n>0){ stage=n; render0(); beep(660,.15); }
+    else { clearTimers(); stage="go"; render0(); beep(990,.6); timers.push(setTimeout(()=>{stage="show";render();},4000)); }
+  },1000));
+}
+/* 倒數中重畫但不清掉計時器 */
+function render0(){ document.getElementById("app").innerHTML=V[S.screen](); }
+
+const ACT = {
+  setup(){ S.screen="setup"; },
+  add(){ if(S.players.length<8) S.players.push({name:"",score:0}); },
+  del(d){ if(S.players.length>3) S.players.splice(+d.i,1); },
+  rounds(d){ S.rounds=+d.v; },
+  talk(d){ S.talk=+d.v; },
+  cat(d){ const i=S.cats.indexOf(d.v); if(i<0) S.cats.push(d.v); else if(S.cats.length>1) S.cats.splice(i,1); },
+  begin(){ S.players.forEach((p,i)=>{p.name=p.name.trim()||("玩家 "+(i+1)); p.score=0;}); S.round=0; S.cur=null; seen=false; nextRound(); },
+  iam(){ seen=false; S.screen="reveal"; },
+  nextp(){ S.cur.turn++; seen=false; if(S.cur.turn>=S.players.length){ stage="ready"; S.screen="stage"; } else S.screen="pass"; },
+  count(){ countdown(); return false; },
+  totalk(){ if(S.talk){ S.cur.talkEnd=Date.now()+S.talk*1000; S.screen="talk"; } else ACT.tovote(); },
+  tovote(){ S.cur.turn=0; S.cur.pick=null; S.screen="votepass"; },
+  viam(){ S.cur.pick=null; S.screen="vote"; },
+  pick(d){ S.cur.pick=+d.i; },
+  cast(){ if(S.cur.pick===null) return; S.cur.votes.push(S.cur.pick); S.cur.pick=null; S.cur.turn++;
+    if(S.cur.turn>=S.players.length){ scoreRound(); S.screen="result"; } else S.screen="votepass"; },
+  next(){ if(S.round>=S.rounds) S.screen="final"; else { seen=false; nextRound(); } },
+  again(){ ACT.begin(); },
+  quit(){ if(quitArmed){ quitArmed=false; S.screen="home"; S.cur=null; S.round=0; } else { quitArmed=true; render(); timers.push(setTimeout(()=>{quitArmed=false;render();},3000)); return false; } }
+};
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"); if(!b||b.disabled) return;
+  if(b.dataset.act!=="quit") quitArmed=false;
+  if(ACT[b.dataset.act](b.dataset)!==false) render();
+});
+document.addEventListener("input",e=>{
+  const t=e.target; if(t.dataset && t.dataset.i!==undefined && S.screen==="setup"){ S.players[+t.dataset.i].name=t.value; save(); }
+});
+
+function start(d){
+  let saved=d&&d.screen?d:null;
+  if(!saved){ try{ saved=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){} }
+  S = saved&&saved.players&&V[saved.screen] ? Object.assign(fresh(),saved) : fresh();
+  if(S.screen!=="home"&&S.screen!=="setup"&&S.screen!=="final"&&!S.cur) S.screen="home";
+  stage = "ready";
+  seen = S.screen==="reveal" ? false : seen;
+  window.claude?.hot?.snapshot?.(()=>S);
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
